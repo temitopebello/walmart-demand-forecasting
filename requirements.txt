@@ -1,42 +1,9 @@
-# Core data stack
+streamlit==1.39.0
 pandas==2.2.2
 numpy==1.26.4
 pyarrow==15.0.2
-scikit-learn==1.4.2
-
-# Modelling (Module 4)
-lightgbm==4.3.0
-mlflow==2.17.2
+plotly==5.24.1
 joblib==1.4.2
-
-# Prescriptive (Module 5+)
-pulp==2.8.0
-
-# Pipeline (Module 3)
-prefect==3.9.3
-great-expectations==1.25.0
-
-# Ethics stack
-fairlearn==0.15.0
-faker==25.0.0
+lightgbm==4.3.0
 shap==0.45.0
-
-# XAI (Module 4)
-lime==0.2.0.1
-dice-ml==0.11
-
-# API (Module 4)
-fastapi==0.115.5
-uvicorn==0.32.0
-pydantic==2.9.2
-
-# Dataset access
-kaggle==1.6.14
-
-# Data versioning
-dvc==3.50.1
-dvc-gdrive==3.0.1
-
-# Testing & dev
-pytest==8.1.1
-black==24.4.2
+scikit-learn==1.4.2
