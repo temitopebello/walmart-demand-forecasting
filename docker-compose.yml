@@ -1,13 +1,49 @@
-version: "3.9"
-
 services:
   pipeline:
     build: .
-    image: walmart-demand-pipeline:latest
+    image: walmart-demand-forecasting:latest
     container_name: walmart-pipeline
-    environment:
-      PYTHONPATH: /app
+    command: python -m src.pipeline.flow
     volumes:
       - ./data:/app/data
       - ./reports:/app/reports
-    command: python -m src.pipeline.flow
+    environment:
+      - PYTHONUNBUFFERED=1
+      - PREFECT_LOGGING_LEVEL=INFO
+
+  api:
+    build: .
+    image: walmart-demand-forecasting:latest
+    container_name: walmart-api
+    command: uvicorn src.api.main:app --host 0.0.0.0 --port 8000
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./reports:/app/reports
+      - ./src:/app/src
+    environment:
+      - PYTHONUNBUFFERED=1
+      - MODEL_PATH=/app/reports/model/champion.joblib
+    depends_on:
+      pipeline:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  monitoring:
+    build: .
+    image: walmart-demand-forecasting:latest
+    container_name: walmart-monitoring
+    command: python -m src.monitoring.evidently_report --serve --port 8001
+    ports:
+      - "8001:8001"
+    volumes:
+      - ./reports:/app/reports
+    environment:
+      - PYTHONUNBUFFERED=1
+    depends_on:
+      api:
+        condition: service_healthy
